@@ -25,4 +25,9 @@ class AppVersionTest {
     fun `garbage is rejected`() {
         assertNull(AppVersion.parse("nightly"))
     }
+
+    @Test
+    fun `numeric components outside Int range are rejected`() {
+        assertNull(AppVersion.parse("v2147483648.0"))
+    }
 }

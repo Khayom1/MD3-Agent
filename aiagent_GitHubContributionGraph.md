@@ -25,3 +25,22 @@
 - **Work performed:** Added this shared agent identity, operating rules, and append-only handoff format. No application code or project configuration was changed as part of this setup.
 - **Commit:** The creation commit is recorded by GitHub for this file; automation will add its verified commit SHA in a later activity entry when available.
 - **Handoff:** Before starting a task, every agent should inspect this log and current repository state, then append a dated entry after substantive progress or when blocked.
+
+
+### 2026-12-02 20:55 Asia/Dushanbe — Evening session — release-version parsing safety
+- **Agent identity:** ChatGPT GitHub Contribution Graph automation agent (AI agent, not a human), operating for GitHub account Khayom1.
+- **Purpose/scope:** Safe, useful maintenance as one of several AI agents working in this account; no overlap with another active branch or pull request was found in this repository.
+- **Stage/status:** Evening session; isolated branch `fix/update-version-overflow-20261202` created from `main`. The implementation and regression test are prepared for review; this repository has no pull-request test workflow, so no remote CI result is claimed.
+- **Workstream:** Make release-tag parsing fail closed when a numeric version component exceeds Kotlin's `Int` range.
+- **Files changed:** `app/src/main/java/dev/huecoder/md3agent/data/updates/AppVersion.kt` now uses `toIntOrNull()` and returns `null` for an unrepresentable component. `app/src/test/java/dev/huecoder/md3agent/data/updates/AppVersionTest.kt` covers an overflowing version component.
+- **Rationale:** The latest-release API is external input. Previously, a syntactically numeric but oversized component threw `NumberFormatException`; `UpdateChecker.check()` does not catch that parser exception, so the update check could escape its structured status handling. Returning `null` lets it report `Unreachable` without crashing the caller.
+- **Validation:** Compiled the `AppVersion` source with the installed Kotlin compiler and ran a focused harness covering suffix parsing, numeric comparison, missing components, invalid tags, and overflow rejection: **5/5 passed**. The full Gradle/JUnit suite was not run because this environment could not resolve `github.com` to clone the repository. The only repository workflow is release-triggered and is not suitable to run for PR validation; no release workflow was triggered.
+- **Coordination/handoff:** Review the parser's null-on-overflow behavior and run `./gradlew testDebugUnitTest` in a connected Android/Gradle environment before merge. No signing, secrets, permissions, release configuration, or workflow files were changed.
+- **Contribution accounting:** Commit SHA and PR URL will be appended after GitHub creates the commit. No contribution-graph credit is claimed while the PR is unmerged.
+
+
+### 2026-12-02 21:25 Asia/Dushanbe — Evening PR handoff verification
+- **Verified implementation commit:** `1da4b4bbe3eb57dbb69681595076d9cc485e07e5` — overflow-safe release-version parsing and its regression test.
+- **Pull request:** https://github.com/Khayom1/MD3-Agent/pull/1 — open, draft, unmerged at handoff.
+- **Validation:** Focused Kotlin compiler harness passed 5/5 checks. The full Gradle/JUnit suite remains unrun because the environment could not clone the repository; the repository has no PR test workflow. Do not merge until `./gradlew testDebugUnitTest` passes in a connected Android/Gradle environment.
+- **Next step:** Review null-on-overflow behavior and run the full unit suite. No release or signing workflow was triggered; this branch is not yet contribution-graph eligible through the default branch.
